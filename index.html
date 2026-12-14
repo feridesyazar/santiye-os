@@ -1,0 +1,836 @@
+
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#142337" />
+
+  <title>ŞantiyeOS · Şantiye Yönetim Sistemi</title>
+
+  <link rel="stylesheet" href="styles.css?v=2453">
+
+  <style>
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="supabase.js?v=2722" defer></script>
+  <script src="auth.js" defer></script>
+  <script src="database.js?v=2430" defer></script>
+  <script src="location.js" defer></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
+  <script src="app.js?v=2453" defer></script>
+</head>
+
+<body>
+
+  <!-- LOGIN INTERFACE -->
+
+  <section id="login-screen" class="login-screen">
+
+    <div class="login-card">
+
+      <div class="login-brand">
+        <span class="login-logo">▦</span>
+
+        <h1>ŞANTİYE<span>OS</span></h1>
+
+        <p>Şantiye Yönetim Sistemi</p>
+      </div>
+
+      <div class="login-heading">
+        <h2>Hoş geldiniz</h2>
+        <p>Devam etmek için hesabınıza giriş yapın.</p>
+      </div>
+
+      <form id="login-form" class="login-form">
+
+        <label for="login-email">
+          E-posta adresi
+        </label>
+
+        <input
+          id="login-email"
+          type="email"
+          placeholder="E-posta adresinizi girin"
+          autocomplete="username"
+          required
+        />
+
+        <label for="login-password">
+          Şifre
+        </label>
+
+        <div class="password-wrapper">
+
+    <input
+        id="login-password"
+        type="password"
+        placeholder="Şifrenizi girin"
+        autocomplete="current-password"
+        required
+    />
+
+    <button
+        type="button"
+        id="toggle-password"
+        class="password-toggle"
+        aria-label="Şifreyi göster"
+        aria-pressed="false">
+
+        <svg xmlns="http://www.w3.org/2000/svg"
+             width="22"
+             height="22"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.8">
+
+            <path d="M2 12s3.5-7 10-7
+                     10 7 10 7-3.5 7-10 7S2 12 2 12z"/>
+
+            <circle cx="12" cy="12" r="3"/>
+
+            <line id="password-eye-slash"
+                  x1="3" y1="3"
+                  x2="21" y2="21"
+                  style="display:none"/>
+
+        </svg>
+
+    </button>
+
+</div>
+
+        <button
+          id="login-button"
+          class="primary-btn login-button"
+          type="submit"
+        >
+          Giriş Yap
+        </button>
+
+        <p
+          id="login-message"
+          class="login-message"
+          role="status"
+          aria-live="polite"
+        ></p>
+
+      </form>
+
+      <button
+        id="forgot-password"
+        class="text-btn forgot-password"
+        type="button"
+      >
+        Şifremi unuttum
+      </button>
+
+      <div class="login-footer">
+        ŞantiyeOS · Management System
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- MAIN APPLICATION -->
+
+  <div id="app-screen" hidden>
+
+    <div class="layout">
+
+      <aside class="sidebar" aria-label="Ana menü">
+
+        <div class="brand">
+          <span class="brand-mark">▦</span>
+          <div>
+            <strong>ŞANTİYE<span>OS</span></strong>
+            <small>Operasyon merkezi</small>
+          </div>
+        </div>
+
+        <div class="side-heading">YÖNETİM</div>
+
+        <nav
+          id="main-nav"
+          class="navigation"
+          aria-label="Sayfalar"
+        >
+
+          <button class="nav-item active"
+                  data-page="dashboard"
+                  type="button">
+            <span>▣</span> Genel Bakış
+          </button>
+
+          <button class="nav-item"
+                  data-page="attendance"
+                  type="button">
+            <span>◷</span> Günlük Yoklama
+          </button>
+
+          <button class="nav-item"
+                  data-page="teams"
+                  type="button">
+            <span>♧</span> Ekipler
+          </button>
+
+          <button class="nav-item"
+                  data-page="reports"
+                  type="button">
+            <span>▤</span> Saha Bildirimleri
+          </button>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+          <div class="demo-indicator">
+            <span class="dot"></span>
+            Geliştirme sürümü
+          </div>
+
+          <p>
+            Yoklama verileri Supabase üzerinde,
+            saha bildirimleri yerel olarak tutulur.
+          </p>
+
+        </div>
+
+      </aside>
+
+
+      <div class="main-area">
+
+        <header class="topbar">
+
+          <div class="crumb">
+            Şantiye Yönetimi
+            <span>/</span>
+            <strong id="crumb-page">Genel Bakış</strong>
+          </div>
+
+          <div class="top-actions">
+
+            <label class="date-wrap" for="work-date">
+
+              <span>▦</span>
+
+              <input
+                id="work-date"
+                type="date"
+                aria-label="Yoklama tarihi"
+              />
+
+            </label>
+
+            <span class="profile">
+
+              <span class="avatar">Ş</span>
+
+              <span class="profile-text">
+                Yönetici
+                <small id="user-email"></small>
+              </span>
+
+            </span>
+
+            <button
+              id="logout-button"
+              class="logout-button"
+              type="button"
+            >
+              Oturumu Kapat
+            </button>
+
+          </div>
+
+        </header>
+
+
+        <main class="content">
+
+          <!-- DASHBOARD -->
+
+          <section
+            id="page-dashboard"
+            class="page active"
+            aria-labelledby="dashboard-title"
+          >
+
+            <div class="page-title">
+
+              <div>
+                <span class="eyebrow">OPERASYON PANELİ</span>
+
+                <h1 id="dashboard-title">
+                  Günlük Genel Bakış
+                </h1>
+
+                <p id="dashboard-subtitle">
+                  Ekiplerin güncel yoklama ve saha durumu
+                </p>
+              </div>
+
+              <button
+                type="button"
+                class="primary-btn"
+                data-go="attendance"
+              >
+                + Yoklama Gir
+              </button>
+
+            </div>
+
+            <div class="notice">
+
+              <span class="notice-icon">ⓘ</span>
+
+              <span>
+                <strong>Geliştirme modu:</strong>
+                Yoklama kayıtları Supabase veritabanına kaydedilir.
+                Saha bildirimleri henüz yerel olarak tutulmaktadır.
+              </span>
+
+            </div>
+
+            <div id="kpis" class="kpi-grid"></div>
+
+            <div class="dashboard-grid">
+
+              <section class="panel">
+
+                <div class="panel-head">
+
+                  <div>
+                    <h2>Ekip Durumu</h2>
+                    <p>Bugünün yoklama dağılımı</p>
+                  </div>
+
+                  <span class="subtle-tag">4 EKİP</span>
+
+                </div>
+
+                <div id="team-overview"></div>
+
+              </section>
+
+              <section class="panel">
+
+                <div class="panel-head">
+
+                  <div>
+                    <h2>Son İşlemler</h2>
+                    <p>Yoklama ve saha kayıtları</p>
+                  </div>
+
+                </div>
+
+                <div id="activity-feed"></div>
+
+              </section>
+
+            </div>
+
+
+            <div class="bottom-grid">
+
+              <section class="panel">
+
+                <div class="panel-head">
+
+                  <div>
+                    <h2>Günlük Özet</h2>
+                    <p>Yoklama tamamlanma oranı</p>
+                  </div>
+
+                </div>
+
+                <div id="completion-summary"></div>
+
+              </section>
+
+              <section class="panel">
+
+                <div class="panel-head">
+
+                  <div>
+                    <h2>Saha Bildirimleri</h2>
+                    <p>Son oluşturulan talepler</p>
+                  </div>
+
+                  <button
+                    class="text-btn"
+                    type="button"
+                    data-go="reports"
+                  >
+                    Tümünü gör →
+                  </button>
+
+                </div>
+
+                <div id="recent-reports"></div>
+
+              </section>
+
+            </div>
+
+          </section>
+
+
+          <!-- DAILY ATTENDANCE -->
+
+          <section
+            id="page-attendance"
+            class="page"
+            aria-labelledby="attendance-title"
+          >
+
+            <div class="page-title">
+
+              <div>
+
+                <span class="eyebrow">PERSONEL TAKİBİ</span>
+
+                <h1 id="attendance-title">
+                  Günlük Yoklama
+                </h1>
+
+                <p>Çalışanlara Geldi / Gelmedi durumu ata</p>
+
+              </div>
+
+              <span class="subtle-tag">
+                Değişiklikler otomatik kaydedilir
+              </span>
+
+            </div>
+
+            <div class="panel">
+
+              <div class="table-toolbar">
+
+                <label class="search-wrap">
+
+                  <span>⌕</span>
+
+                  <input
+                    id="employee-search"
+                    type="search"
+                    placeholder="Çalışan ara..."
+                    aria-label="Çalışan ara"
+                  />
+
+                </label>
+
+                <label class="filter-wrap">
+
+                  Ekip
+
+                  <select id="attendance-team">
+
+                    <option value="all">
+                      Tüm ekipler
+                    </option>
+
+                  </select>
+
+                </label>
+
+                <div class="status-explainer">
+
+                  <span class="status-dot green"></span>
+                  Geldi
+
+                  <span class="status-dot red"></span>
+                  Gelmedi
+
+                  <span class="status-dot grey"></span>
+                  Bekliyor
+
+                </div>
+
+              </div>
+              <div class="export-actions">
+
+    <button
+        id="export-csv"
+        class="primary-btn"
+        type="button">
+        CSV İndir
+    </button>
+
+    <button
+        id="export-excel"
+        class="primary-btn"
+        type="button">
+        Excel İndir
+    </button>
+
+</div>
+              <div class="table-scroll">
+
+                <table>
+
+                  <thead>
+                    <tr>
+                      <th>ÇALIŞAN</th>
+                      <th>EKİP</th>
+                      <th>DURUM</th>
+                      <th>AÇIKLAMA</th>
+                    </tr>
+                  </thead>
+
+                  <tbody id="attendance-rows"></tbody>
+
+                </table>
+
+              </div>
+
+              <div
+                class="table-footer"
+                id="attendance-footer"
+              ></div>
+
+            </div>
+
+          </section>
+
+
+          <!-- TEAMS -->
+
+          <section
+            id="page-teams"
+            class="page"
+            aria-labelledby="teams-title"
+          >
+
+            <div class="page-title">
+
+              <div>
+
+                <span class="eyebrow">ORGANİZASYON</span>
+
+                <h1 id="teams-title">Ekipler</h1>
+
+                <p>Ekiplerin ve çalışanların dağılımı</p>
+
+              </div>
+
+            </div>
+
+            <div id="team-cards" class="team-card-grid"></div>
+            <!-- TEAM MANAGEMENT -->
+
+<section class="panel team-management">
+
+    <div class="panel-head">
+        <h3>Ekip Yönetimi</h3>
+        <p>Ekip oluşturma ve düzenleme</p>
+    </div>
+
+    <form id="team-form" class="report-form">
+
+        <input type="hidden" id="team-id">
+
+        <label for="team-name">Ekip Adı</label>
+
+        <input
+            type="text"
+            id="team-name"
+            placeholder="Ekip adını girin"
+            required
+        >
+
+        <div class="team-form-actions">
+
+            <button type="submit"
+                    id="team-save"
+                    class="primary-btn">
+                Ekip Kaydet
+            </button>
+
+            <button type="button"
+                    id="team-cancel"
+                    class="secondary-btn">
+                İptal
+            </button>
+
+        </div>
+
+    </form>
+
+    <div class="table-scroll">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Ekip Adı</th>
+                    <th>Çalışan Sayısı</th>
+                    <th>Durum</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+
+            <tbody id="team-management-rows">
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+<!-- EMPLOYEE MANAGEMENT -->
+
+<section class="panel employee-management">
+
+    <div class="panel-head">
+
+        <div>
+            <h2>Personel Yönetimi</h2>
+            <p>Çalışan ekleme ve düzenleme</p>
+        </div>
+
+    </div>
+
+    <form id="employee-form" class="report-form">
+
+        <input id="employee-id" type="hidden">
+
+        <label>
+            Ad Soyad
+
+            <input
+                id="employee-name"
+                type="text"
+                maxlength="120"
+                placeholder="Çalışanın adı ve soyadı"
+                required
+            >
+        </label>
+
+        <label>
+            Personel Numarası
+
+            <input
+                id="employee-number"
+                type="text"
+                maxlength="40"
+                placeholder="Örn. EMP002"
+                required
+            >
+        </label>
+
+        <label>
+            Ekip
+
+            <select id="employee-team" required>
+                <option value="">Ekip seçin</option>
+            </select>
+        </label>
+
+        <div class="employee-form-actions">
+
+            <button
+                id="employee-save"
+                class="primary-btn"
+                type="submit">
+                Çalışan Kaydet
+            </button>
+
+            <button
+                id="employee-cancel"
+                class="secondary-btn"
+                type="button">
+                İptal
+            </button>
+
+        </div>
+
+    </form>
+
+    <div class="table-scroll">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>PERSONEL NO</th>
+                    <th>AD SOYAD</th>
+                    <th>EKİP</th>
+                    <th>DURUM</th>
+                    <th>İŞLEMLER</th>
+                </tr>
+            </thead>
+
+            <tbody id="employee-management-rows">
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+          </section>
+
+
+          <!-- FIELD REPORTS -->
+
+          <section
+            id="page-reports"
+            class="page"
+            aria-labelledby="reports-title"
+          >
+
+            <div class="page-title">
+
+              <div>
+
+                <span class="eyebrow">SAHA İLETİŞİMİ</span>
+
+                <h1 id="reports-title">Saha Bildirimleri</h1>
+
+                <p>
+                  Malzeme eksikliği, iş durumu ve diğer bildirimler
+                </p>
+
+              </div>
+
+            </div>
+
+
+            <div class="reports-grid">
+
+              <section class="panel">
+
+                <div class="panel-head">
+
+                  <div>
+                    <h2>Yeni Bildirim</h2>
+                    <p>Şefin saha notunu kaydet</p>
+                  </div>
+
+                </div>
+
+                <form id="report-form" class="report-form">
+
+                  <label>
+
+                    Bildirim türü
+
+                    <select id="report-kind" required>
+
+                      <option value="Malzeme eksikliği">
+                        Malzeme eksikliği
+                      </option>
+
+                      <option value="İş durumu">
+                        İş durumu
+                      </option>
+
+                      <option value="Diğer">
+                        Diğer
+                      </option>
+
+                    </select>
+
+                  </label>
+
+                  <label>
+
+                    Ekip
+
+                    <select id="report-team" required></select>
+
+                  </label>
+
+                  <label>
+
+                    Açıklama
+
+                    <textarea
+                      id="report-details"
+                      rows="4"
+                      maxlength="500"
+                      placeholder="Örn. 2 adet koruyucu baret gerekiyor"
+                      required
+                    ></textarea>
+
+                  </label>
+
+                  <button class="primary-btn" type="submit">
+                    Bildirimi Kaydet
+                  </button>
+
+                </form>
+
+              </section>
+
+
+              <section class="panel">
+
+                <div class="panel-head">
+
+                  <div>
+                    <h2>Bildirim Geçmişi</h2>
+                    <p>Bu tarayıcıda oluşturulan kayıtlar</p>
+                  </div>
+
+                </div>
+
+                <div id="reports-list"></div>
+
+              </section>
+
+            </div>
+
+          </section>
+
+        </main>
+
+      </div>
+
+    </div>
+
+
+    <!-- MOBILE NAVIGATION -->
+
+    <nav class="mobile-nav" aria-label="Mobil menü">
+
+      <button data-page="dashboard"
+              class="active"
+              type="button">
+        <span>▣</span>Özet
+      </button>
+
+      <button data-page="attendance" type="button">
+        <span>◷</span>Yoklama
+      </button>
+
+      <button data-page="teams" type="button">
+        <span>♧</span>Ekipler
+      </button>
+
+      <button data-page="reports" type="button">
+        <span>▤</span>Bildirim
+      </button>
+
+    </nav>
+
+  </div>
+
+
+  <!-- NOTIFICATION -->
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+</body>
+</html>

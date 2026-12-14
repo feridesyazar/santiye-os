@@ -1,0 +1,24 @@
+# Backup Files
+*.backup.*
+*.bak
+
+# Local Startup Instructions
+BASLA.txt
+
+# Environment and Secrets
+.env
+.env.*
+*.key
+*.pem
+
+# Temporary Files
+*.tmp
+*.log
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+
+# Local Development
+.vscode/
+node_modules/

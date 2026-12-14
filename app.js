@@ -1613,7 +1613,9 @@ async function showApplication(session) {
     init();
 
     $('#login-screen').hidden = true;
-    $('#app-screen').hidden = false;
+$('#app-screen').hidden = false;
+
+refresh();
 }
 
 
